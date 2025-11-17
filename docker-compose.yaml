@@ -1,0 +1,27 @@
+services:
+  clickhouse:
+    image: clickhouse
+    container_name: clickhouse-test
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: 1
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    restart: "no"
+
+  python-test:
+    image: python:3.14
+    container_name: python-app
+    depends_on:
+      - clickhouse
+    command: >
+      bash -lc "
+        pip install -rapp/requirements.txt &&
+        python app/test_clickhouse_dbapi_breadcrumbs_with_pii.py
+      "
+    volumes:
+      - .:/app
